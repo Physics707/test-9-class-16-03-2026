@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Физика: Колебания и Волны</title>
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --card-bg: #1a1a1a;
+            --text-main: #e0e0e0;
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --error: #ff2a2a;
+            --input-bg: #2a2a2a;
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        h1, h2 { text-align: center; color: var(--neon-blue); text-shadow: 0 0 5px rgba(0, 243, 255, 0.3); }
+        
+        /* Inputs */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #aaa; }
+        
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            background: var(--input-bg);
+            border: 1px solid #444;
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 8px rgba(0, 243, 255, 0.2);
+        }
+
+        /* Checkbox */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #888;
+        }
+        .checkbox-group input { width: 18px; height: 18px; accent-color: var(--neon-purple); cursor: pointer; }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .btn:disabled {
+            border-color: #444;
+            color: #444;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Quiz UI */
+        .timer-bar {
+            height: 4px;
+            background: #333;
+            margin-bottom: 20px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .timer-fill {
+            height: 100%;
+            background: var(--neon-purple);
+            width: 100%;
+            transition: width 1s linear;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-card {
+            background: var(--input-bg);
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .option-card:hover { background: #333; }
+        
+        .option-card.selected {
+            border-color: var(--neon-blue);
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .calc-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 20px;
+            text-align: center;
+            background: var(--input-bg);
+            border: 2px solid #444;
+            color: white;
+            border-radius: 8px;
+        }
+        .calc-input:focus {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.3);
+        }
+
+        /* Screens */
+        .screen { display: none; animation: fadeIn 0.5s; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .result-box {
+            text-align: center;
+            padding: 20px;
+            border: 1px solid #333;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+        }
+        .result-row:last-child { border-bottom: none; }
+        .score-val { color: var(--neon-blue); font-weight: bold; }
+        .violation-val { color: var(--error); font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen active">
+        <h1>Тест по физике для 9 кл</h1>
+        <p style="text-align: center; color: #888; font-size: 14px;">Темы: Колебания, Звук, ЭМ волны</p>
+        
+        <div class="form-group">
+            <label>ФИ (Фамилия Имя)</label>
+            <input type="text" id="fullname" placeholder=" " autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label>Класс</label>
+            <select id="class-select">
+                <option value="" disabled selected>Выберите класс</option>
+                <option value="9Б">9 Б</option>
+                <option value="9В">9 В</option>
+                <option value="9Е">9 Е</option>
+                <option value="9Ж">9 Ж</option>
+                <option value="9З">9 З</option>
+                <option value="9И">9 И</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Вариант</label>
+            <select id="variant-select">
+                <option value="" disabled selected>Выберите вариант</option>
+                <option value="1">Вариант 1</option>
+                <option value="2">Вариант 2</option>
+            </select>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="disclaimer-check">
+            <label for="disclaimer-check" style="margin:0; cursor:pointer;">
+                Я подтверждаю, что буду проходить тест самостоятельно. 
+                <span style="color:var(--error)">Переход на другую вкладку или сворачивание окна приведет к автоматической сдаче работы с пометкой о нарушении.</span>
+            </label>
+        </div>
+
+        <button id="start-btn" class="btn" disabled>Начать тест</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="screen">
+        <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+        <div style="text-align: right; font-size: 12px; color: #666; margin-bottom: 5px;">
+            Вопрос <span id="q-current">1</span> из 10
+        </div>
+        
+        <div id="question-container">
+            <div class="question-text" id="q-text">Загрузка...</div>
+            <div id="q-options" class="options-grid"></div>
+            <input type="text" id="q-input" class="calc-input" style="display:none;" inputmode="numeric" pattern="[0-9]*">
+        </div>
+
+        <div style="height: 20px;"></div>
+        <button id="next-btn" class="btn" disabled>Далее</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="screen">
+        <h2>Результаты</h2>
+        <div class="result-box">
+            <div class="result-row"><span>ФИО:</span> <span id="res-name"></span></div>
+            <div class="result-row"><span>Класс:</span> <span id="res-class"></span></div>
+            <div class="result-row"><span>Вариант:</span> <span id="res-variant"></span></div>
+            <div class="result-row"><span>Баллы:</span> <span id="res-score" class="score-val"></span></div>
+            <div class="result-row"><span>Нарушения:</span> <span id="res-violation" class="violation-val"></span></div>
+        </div>
+        <p style="text-align: center; margin-top: 20px; color: #888;">Результаты отправлены учителю.</p>
+    </div>
+
+</div>
+
+<script>
+    // --- КОНФИГУРАЦИЯ ---
+    // ВСТАВЬТЕ СЮДА ВАШУ ССЫЛКУ НА GOOGLE APPS SCRIPT WEB APP
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzm6jEfsEHADVqoeUK9IPh6gDtlBz5xQaUhYnkolCEtrmK3YVPGVHZqAHF5w3l1Iezx/exec'; 
+
+    const TIME_PER_QUESTION = 90; // секунд
+
+    // --- БАЗА ВОПРОСОВ ---
+    // 1-5 Теория, 6-10 Расчет
+    const questionsDB = {
+        1: [ // Вариант 1
+            { type: 'choice', text: 'Что такое свободные колебания?', options: ['Колебания под действием внешней силы', 'Колебания под действием внутренних сил системы', 'Колебания с постоянной амплитудой', 'Вынужденные колебания'], ans: 1 },
+            { type: 'choice', text: 'При каком условии возникает резонанс?', options: ['Частота вынуждающей силы равна собственной частоте', 'Амплитуда равна нулю', 'Частота равна нулю', 'Маятник остановился'], ans: 0 },
+            { type: 'choice', text: 'От чего зависит скорость звука в воздухе?', options: ['От громкости звука', 'От частоты звука', 'От температуры воздуха', 'От длины волны'], ans: 2 },
+            { type: 'choice', text: 'Какая характеристика звука определяет его высоту?', options: ['Амплитуда', 'Частота', 'Скорость', 'Фаза'], ans: 1 },
+            { type: 'choice', text: 'Какие волны относятся к электромагнитным?', options: ['Звуковые', 'Ультразвуковые', 'Световые', 'Ударные'], ans: 2 },
+            
+            { type: 'calc', text: 'Период колебаний маятника T = 0.02 с. Чему равна частота (в Гц)? (Ответ целым числом)', ans: 50 }, // f = 1/T = 1/0.02 = 50
+            { type: 'calc', text: 'Скорость звука 340 м/с, частота 170 Гц. Найдите длину волны (в метрах).', ans: 2 }, // 340/170 = 2
+            { type: 'calc', text: 'Расстояние до препятствия 170 м. Через сколько секунд вернется эхо? (v=340 м/с)', ans: 1 }, // t = 2S/v = 340/340 = 1
+            { type: 'calc', text: 'Индуктивность катушки L=1 Гн, емкость C=1 Ф. Чему равен период T?', ans: 6 }, // 2*3*1 = 6
+            { type: 'calc', text: 'Частота ЭМ волны 100 МГц (10^8 Гц). Найдите длину волны (c=3*10^8 м/с).', ans: 3 } // 3*10^8 / 10^8 = 3
+        ],
+        2: [ // Вариант 2
+            { type: 'choice', text: 'Что такое вынужденные колебания?', options: ['Колебания под действием внутренних сил', 'Колебания под действием внешней периодической силы', 'Затухающие колебания', 'Гармонические колебания'], ans: 1 },
+            { type: 'choice', text: 'Что происходит с амплитудой при резонансе?', options: ['Резко уменьшается', 'Резко возрастает', 'Остается неизменной', 'Становится отрицательной'], ans: 1 },
+            { type: 'choice', text: 'В какой среде звук распространяется быстрее всего?', options: ['В газе', 'В жидкости', 'В твердом теле', 'В вакууме'], ans: 2 },
+            { type: 'choice', text: 'Какая характеристика звука определяет его громкость?', options: ['Частота', 'Амплитуда', 'Скорость', 'Длина волны'], ans: 1 },
+            { type: 'choice', text: 'Какой диапазон ЭМ волн имеет самую большую длину волны?', options: ['Рентгеновские', 'Ультрафиолет', 'Радиоволны', 'Гамма-лучи'], ans: 2 },
+
+            { type: 'calc', text: 'Период колебаний T = 0.05 с. Чему равна частота (в Гц)?', ans: 20 }, // 1/0.05 = 20
+            { type: 'calc', text: 'Скорость звука 330 м/с, частота 110 Гц. Найдите длину волны (в метрах).', ans: 3 }, // 330/110 = 3
+            { type: 'calc', text: 'Расстояние до горы 330 м. Через сколько секунд вернется эхо? (v=330 м/с)', ans: 2 }, // 2*330/330 = 2
+            { type: 'calc', text: 'Индуктивность L=4 Гн, емкость C=1 Ф. Чему равен период T? (π≈3)', ans: 12 }, // 2*3*sqrt(4) = 6*2 = 12
+            { type: 'calc', text: 'Частота ЭМ волны 50 МГц (5*10^7 Гц). Найдите длину волны (c=3*10^8 м/с).', ans: 6 } // 30/5 = 6
+        ]
+    };
+
+    // --- ПЕРЕМЕННЫЕ СОСТОЯНИЯ ---
+    let currentQIndex = 0;
+    let score = 0;
+    let violation = false;
+    let timerInterval;
+    let timeLeft = TIME_PER_QUESTION;
+    let userData = {};
+    let currentQuestions = [];
+    let userAnswers = [];
+
+    // --- DOM ЭЛЕМЕНТЫ ---
+    const screens = {
+        start: document.getElementById('start-screen'),
+        quiz: document.getElementById('quiz-screen'),
+        result: document.getElementById('result-screen')
+    };
+    const inputs = {
+        name: document.getElementById('fullname'),
+        class: document.getElementById('class-select'),
+        variant: document.getElementById('variant-select'),
+        disclaimer: document.getElementById('disclaimer-check')
+    };
+    const startBtn = document.getElementById('start-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const timerFill = document.getElementById('timer-fill');
+    const qText = document.getElementById('q-text');
+    const qOptions = document.getElementById('q-options');
+    const qInput = document.getElementById('q-input');
+    const qCurrentSpan = document.getElementById('q-current');
+
+    // --- ИНИЦИАЛИЗАЦИЯ ---
+    function init() {
+        // Валидация формы старта
+        [inputs.name, inputs.class, inputs.variant, inputs.disclaimer].forEach(el => {
+            el.addEventListener('input', checkStartForm);
+            el.addEventListener('change', checkStartForm);
+        });
+
+        startBtn.addEventListener('click', startTest);
+        nextBtn.addEventListener('click', nextQuestion);
+
+        // Античит
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && screens.quiz.classList.contains('active')) {
+                triggerViolation();
+            }
+        });
+    }
+
+    function checkStartForm() {
+        const valid = inputs.name.value.trim().length > 2 && 
+                      inputs.class.value !== "" && 
+                      inputs.variant.value !== "" && 
+                      inputs.disclaimer.checked;
+        startBtn.disabled = !valid;
+    }
+
+    function startTest() {
+        userData = {
+            name: inputs.name.value.trim(),
+            class: inputs.class.value,
+            variant: inputs.variant.value
+        };
+        
+        // Загрузка вопросов выбранного варианта
+        currentQuestions = questionsDB[userData.variant];
+        currentQIndex = 0;
+        score = 0;
+        violation = false;
+        userAnswers = [];
+
+        switchScreen('quiz');
+        loadQuestion();
+    }
+
+    function switchScreen(name) {
+        Object.values(screens).forEach(s => s.classList.remove('active'));
+        screens[name].classList.add('active');
+    }
+
+    function loadQuestion() {
+        clearInterval(timerInterval);
+        timeLeft = TIME_PER_QUESTION;
+        updateTimerVisual();
+        
+        const q = currentQuestions[currentQIndex];
+        qCurrentSpan.textContent = currentQIndex + 1;
+        qText.textContent = q.text;
+        nextBtn.disabled = true;
+        nextBtn.classList.remove('glow'); // Убираем неон кнопки
+
+        // Очистка предыдущего состояния
+        qOptions.innerHTML = '';
+        qOptions.style.display = 'none';
+        qInput.style.display = 'none';
+        qInput.value = '';
+
+        if (q.type === 'choice') {
+            qOptions.style.display = 'grid';
+            q.options.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-card';
+                div.textContent = opt;
+                div.onclick = () => selectOption(idx, div);
+                qOptions.appendChild(div);
+            });
+        } else {
+            qInput.style.display = 'block';
+            qInput.focus();
+            // Блокировка ввода букв, только цифры и минус
+            qInput.oninput = function() {
+                this.value = this.value.replace(/[^0-9-]/g, '');
+                if(this.value !== "") nextBtn.disabled = false;
+                else nextBtn.disabled = true;
+            };
+            // Обработка Enter
+            qInput.onkeydown = function(e) {
+                if(e.key === 'Enter') nextQuestion();
+            };
+        }
+
+        startTimer();
+    }
+
+    function selectOption(idx, element) {
+        // Снять выделение со всех
+        const opts = document.querySelectorAll('.option-card');
+        opts.forEach(o => o.classList.remove('selected'));
+        
+        // Выделить текущий
+        element.classList.add('selected');
+        
+        // Сохранить ответ временно
+        userAnswers[currentQIndex] = { type: 'choice', val: idx };
+        
+        // Активировать кнопку
+        nextBtn.disabled = false;
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerVisual();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                // Время вышло - считаем как неверный ответ (или 0 баллов) и идем дальше
+                userAnswers[currentQIndex] = { type: 'timeout', val: -1 };
+                nextQuestion();
+            }
+        }, 1000);
+    }
+
+    function updateTimerVisual() {
+        const percent = (timeLeft / TIME_PER_QUESTION) * 100;
+        timerFill.style.width = percent + '%';
+        if (percent < 30) timerFill.style.background = 'var(--error)';
+        else timerFill.style.background = 'var(--neon-purple)';
+    }
+
+    function nextQuestion() {
+        clearInterval(timerInterval);
+        
+        // Сохранение ответа для расчетных задач
+        if (currentQuestions[currentQIndex].type === 'calc') {
+            const val = parseInt(qInput.value);
+            if (!isNaN(val)) {
+                userAnswers[currentQIndex] = { type: 'calc', val: val };
+            } else {
+                userAnswers[currentQIndex] = { type: 'calc', val: null };
+            }
+        }
+
+        // Проверка правильности (для статистики, хотя в ТЗ сказано "без подсказок")
+        // Мы просто сохраняем, проверка будет при отправке или в конце
+        const currentQ = currentQuestions[currentQIndex];
+        let isCorrect = false;
+        
+        if (userAnswers[currentQIndex]) {
+            if (currentQ.type === 'choice' && userAnswers[currentQIndex].val === currentQ.ans) isCorrect = true;
+            if (currentQ.type === 'calc' && userAnswers[currentQIndex].val === currentQ.ans) isCorrect = true;
+        }
+        if (isCorrect) score++;
+
+        currentQIndex++;
+
+        if (currentQIndex < currentQuestions.length) {
+            loadQuestion();
+        } else {
+            finishTest();
+        }
+    }
+
+    function triggerViolation() {
+        violation = true;
+        clearInterval(timerInterval);
+        alert("ВНИМАНИЕ! Зафиксирован уход с вкладки теста. Работа будет завершена автоматически.");
+        finishTest();
+    }
+
+    function finishTest() {
+        switchScreen('result');
+        
+        // Отображение результатов
+        document.getElementById('res-name').textContent = userData.name;
+        document.getElementById('res-class').textContent = userData.class;
+        document.getElementById('res-variant').textContent = userData.variant;
+        document.getElementById('res-score').textContent = score + " / 10";
+        document.getElementById('res-violation').textContent = violation ? "ДА (Срыв)" : "НЕТ";
+
+        sendDataToServer();
+    }
+
+    function sendDataToServer() {
+        const payload = {
+            name: userData.name,
+            class: userData.class,
+            variant: userData.variant,
+            score: score,
+            violation: violation ? "Yes" : "No",
+            timestamp: new Date().toISOString()
+        };
+
+        // Отправка через fetch с mode no-cors (opaque response), так как GAS не поддерживает CORS напрямую из браузера без прокси
+        if (SCRIPT_URL === 'YOUR_GAS_URL_HERE') {
+            console.warn("URL скрипта не настроен! Данные не отправлены.", payload);
+            return;
+        }
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', 
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload)
+        }).catch(err => console.error('Ошибка отправки:', err));
+    }
+
+    // Запуск
+    init();
+
+</script>
+</body>
+</html>
